@@ -20,16 +20,15 @@ a.alt{background:#e8eefc;color:#1a3fbf}
 <h1 id="t">쿠팡 앱으로 여는 중</h1>
 <p id="m"></p>
 <a id="b1" class="btn" href="#">쿠팡 앱에서 열기</a>
-<a id="b2" class="btn alt" href="#">앱이 홈 화면만 열면 이것</a>
-<p id="n" class="note">구글 플레이 화면이 뜨거나 그래도 안 되면 쿠팡 앱에서 상품 이름으로 검색하세요. 이 페이지는 쿠팡 웹 페이지로 넘어가지 않아요.</p>
+<p id="n" class="note">쿠팡 앱이 '고객님을 위한 상품' 목록으로 열리면 '선택한 상품' 표시가 붙은 맨 앞 상품을 누르세요. 구글 플레이 화면이 뜨면 쿠팡 앱에서 상품 이름으로 검색하세요. 이 페이지는 쿠팡 웹 페이지로 넘어가지 않아요.</p>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
   var p = q.get('p') || '', i = q.get('i') || '', v = q.get('v') || '', name = q.get('n') || '';
   var num = /^[0-9]{1,20}$/;
   var t = document.getElementById('t'), m = document.getElementById('m');
-  var b1 = document.getElementById('b1'), b2 = document.getElementById('b2'), n = document.getElementById('n');
-  function hideAll() { b1.className += ' hide'; b2.className += ' hide'; n.className += ' hide'; }
+  var b1 = document.getElementById('b1'), n = document.getElementById('n');
+  function hideAll() { b1.className += ' hide'; n.className += ' hide'; }
   if (name) { m.textContent = name; document.title = name + ' - 쿠팡 앱으로 열기'; }
   if (!num.test(p) || (i && !num.test(i)) || (v && !num.test(v))) {
     t.textContent = '상품 번호가 없는 주소예요';
@@ -37,19 +36,15 @@ a.alt{background:#e8eefc;color:#1a3fbf}
     return;
   }
   // The Coupang Android app is the verified handler for https://link.coupang.com
-  // (Digital Asset Links, checked 2026-12-20); www.coupang.com product URLs sent to
-  // the app fell through to the Play Store page. Same landing format as Danawa's
-  // Coupang links (pageKey = product number).
-  var ids = [];
+  // (Digital Asset Links, checked 2026-12-20). Phone tests 2026-12-20: www., m. and
+  // bare coupang.com product URLs fell through to the Play Store page; the
+  // link.coupang.com/re/ routes open the app on a list with this product first.
+  // No referral tags are added (pageKey = product number).
+  var ids = ['pageKey=' + p];
   if (i) ids.push('itemId=' + i);
   if (v) ids.push('vendorItemId=' + v);
-  var tag = '#Intent;scheme=https;package=com.coupang.mobile;end';
-  var q1 = ['pageKey=' + p, 'ctag=' + p, 'lptag=P' + p].concat(ids, ['spec=10305197', 'service_id=estimatedn']);
-  var q2 = ['pageKey=' + p].concat(ids);
-  var a1 = 'intent://link.coupang.com/re/PCSDANAWAPCSDP?' + q1.join('&') + tag;
-  var a2 = 'intent://link.coupang.com/re/AFFSDP?' + q2.join('&') + tag;
+  var a1 = 'intent://link.coupang.com/re/AFFSDP?' + ids.join('&') + '#Intent;scheme=https;package=com.coupang.mobile;end';
   b1.href = a1;
-  b2.href = a2;
   if (!/Android/i.test(navigator.userAgent)) {
     t.textContent = '폰(안드로이드)에서 열어 주세요';
     m.textContent = (name ? name + ' · ' : '') + '노트북에서는 쿠팡 앱을 열 수 없어요.';
