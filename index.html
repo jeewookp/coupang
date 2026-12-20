@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>쿠팡 앱으로 열기</title>
+<meta property="og:title" content="쿠팡 앱으로 열기">
+<style>
+body{font-family:sans-serif;margin:0;padding:24px 18px;line-height:1.5;color:#111;background:#fff}
+h1{font-size:20px;margin:0 0 8px}
+p{font-size:16px;margin:6px 0 14px;color:#333}
+a.btn{display:block;text-align:center;padding:16px;margin:12px 0;border-radius:10px;font-size:18px;font-weight:bold;text-decoration:none;background:#346aff;color:#fff}
+a.alt{background:#e8eefc;color:#1a3fbf}
+.note{font-size:14px;color:#666}
+.hide{display:none}
+</style>
+</head>
+<body>
+<h1 id="t">쿠팡 앱으로 여는 중</h1>
+<p id="m"></p>
+<a id="b1" class="btn" href="#">쿠팡 앱에서 열기</a>
+<a id="b2" class="btn alt" href="#">앱이 안 열리면 이것</a>
+<p id="n" class="note">그래도 안 열리면 쿠팡 앱에서 상품 이름으로 검색하세요. 이 페이지는 쿠팡 웹 페이지로 넘어가지 않아요.</p>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var p = q.get('p') || '', i = q.get('i') || '', v = q.get('v') || '', name = q.get('n') || '';
+  var num = /^[0-9]{1,20}$/;
+  var t = document.getElementById('t'), m = document.getElementById('m');
+  var b1 = document.getElementById('b1'), b2 = document.getElementById('b2'), n = document.getElementById('n');
+  function hideAll() { b1.className += ' hide'; b2.className += ' hide'; n.className += ' hide'; }
+  if (name) { m.textContent = name; document.title = name + ' - 쿠팡 앱으로 열기'; }
+  if (!num.test(p) || (i && !num.test(i)) || (v && !num.test(v))) {
+    t.textContent = '상품 번호가 없는 주소예요';
+    hideAll();
+    return;
+  }
+  var qs = [];
+  if (i) qs.push('itemId=' + i);
+  if (v) qs.push('vendorItemId=' + v);
+  var tail = qs.length ? '?' + qs.join('&') : '';
+  var tag = '#Intent;scheme=https;package=com.coupang.mobile;end';
+  var a1 = 'intent://www.coupang.com/vp/products/' + p + tail + tag;
+  var a2 = 'intent://m.coupang.com/vm/products/' + p + tail + tag;
+  b1.href = a1;
+  b2.href = a2;
+  if (!/Android/i.test(navigator.userAgent)) {
+    t.textContent = '폰(안드로이드)에서 열어 주세요';
+    m.textContent = (name ? name + ' · ' : '') + '노트북에서는 쿠팡 앱을 열 수 없어요.';
+    hideAll();
+    return;
+  }
+  location.replace(a1);
+})();
+</script>
+</body>
+</html>
