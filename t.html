@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>쿠팡 앱 시험</title>
+<meta property="og:title" content="쿠팡 앱 시험">
+<style>
+body{font-family:sans-serif;margin:0;padding:24px 18px;line-height:1.5;color:#111;background:#fff}
+h1{font-size:20px;margin:0 0 8px}
+p{font-size:16px;margin:6px 0 14px;color:#333}
+a.btn{display:block;text-align:center;padding:16px;margin:12px 0;border-radius:10px;font-size:18px;font-weight:bold;text-decoration:none;background:#346aff;color:#fff}
+.note{font-size:14px;color:#666}
+.hide{display:none}
+</style>
+</head>
+<body>
+<h1 id="t">쿠팡 앱 시험</h1>
+<p id="m">버튼을 A부터 하나씩 눌러 보세요. 상품 상세 화면(옵션까지 골라진 화면)이 바로 뜨는 글자를 알려 주세요.</p>
+<a id="a" class="btn" href="#">A 파트너스 경로</a>
+<a id="b" class="btn" href="#">B 모바일 웹 주소</a>
+<a id="c" class="btn" href="#">C coupang.com 주소</a>
+<p class="note">구글 플레이나 목록 화면이 뜨면 뒤로 가기로 돌아와 다음 버튼을 누르세요. 이 페이지는 쿠팡 웹 페이지로 넘어가지 않아요.</p>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var p = q.get('p') || '', i = q.get('i') || '', v = q.get('v') || '';
+  var num = /^[0-9]{1,20}$/;
+  if (!num.test(p) || (i && !num.test(i)) || (v && !num.test(v))) {
+    document.getElementById('t').textContent = '상품 번호가 없는 주소예요';
+    ['a', 'b', 'c'].forEach(function (k) { document.getElementById(k).className += ' hide'; });
+    return;
+  }
+  var ids = [];
+  if (i) ids.push('itemId=' + i);
+  if (v) ids.push('vendorItemId=' + v);
+  var tail = ids.length ? '?' + ids.join('&') : '';
+  var tag = '#Intent;scheme=https;package=com.coupang.mobile;end';
+  document.getElementById('a').href = 'intent://link.coupang.com/re/AFFSDP?' + ['pageKey=' + p].concat(ids).join('&') + tag;
+  document.getElementById('b').href = 'intent://m.coupang.com/vm/products/' + p + tail + tag;
+  document.getElementById('c').href = 'intent://coupang.com/vp/products/' + p + tail + tag;
+})();
+</script>
+</body>
+</html>
